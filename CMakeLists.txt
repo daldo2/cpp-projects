@@ -16,6 +16,7 @@ add_subdirectory(Complex_numbers)
 add_subdirectory(Polynomial)
 add_subdirectory(Matrix)
 add_subdirectory(Map)
+add_subdirectory(Playlist)
 # lecture_examples/ is not in the repository; build it only when present locally.
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/lecture_examples/CMakeLists.txt)
     add_subdirectory(lecture_examples)
@@ -23,8 +24,13 @@ endif()
 
 find_program(VALGRIND_EXECUTABLE valgrind)
 
+set(VALGRIND_TARGETS stack_c stack_cpp complex_numbers poly matrix map)
+if(TARGET playlist)
+    list(APPEND VALGRIND_TARGETS playlist)
+endif()
+
 if(VALGRIND_EXECUTABLE)
-    foreach(program_target IN ITEMS stack_c stack_cpp complex_numbers poly matrix map)
+    foreach(program_target IN LISTS VALGRIND_TARGETS)
         add_custom_target(valgrind_${program_target}
             COMMAND ${VALGRIND_EXECUTABLE}
                 --leak-check=full
