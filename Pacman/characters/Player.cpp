@@ -7,9 +7,7 @@ Player::Player(int row, int col): Character(row, col) {
 };
 
 void Player::turn(const Maze &maze) {
-    int intendedRow =  row + newDRow;
-    int intendedCol =  col + newDCol;
-    if (!maze.isWall(intendedRow,intendedCol)) {
+    if (canGo(newDRow, newDCol, maze)) {
         dRow = newDRow;
         dCol = newDCol;
     }

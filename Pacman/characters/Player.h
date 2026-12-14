@@ -8,5 +8,4 @@ public:
        Player(int row, int col);
        void turn(const Maze& maze);
        void setNextDirection(int intRow, int intCol);
-
 };

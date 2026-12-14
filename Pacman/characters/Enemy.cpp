@@ -2,7 +2,6 @@
 #include <QBrush>
 #include <cstdlib>
 
-
 Enemy::Enemy(int row, int col, QColor color) : Character(row, col), normalColor(color), startRow(row), startCol(col) {
     setBrush(normalColor);
 }
@@ -89,4 +88,13 @@ void Enemy::respawn() {
     setFrightened(false);
     setDirection(-1, 0);
     tickCounter = 0;
+}
+
+void Enemy::pickRandom(const std::vector<std::pair<int, int>>& options) {
+    if (options.empty()) {
+        setDirection(-dRow, -dCol);
+        return;
+    }
+    std::pair<int, int> chosen = options[std::rand() % options.size()];
+    setDirection(chosen.first, chosen.second);
 }

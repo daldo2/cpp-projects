@@ -1,7 +1,3 @@
-//
-// Created by arch_dave on 12/12/26.
-//
-
 #include "SpecialCollectible.h"
 #include "Maze.h"
 

@@ -1,5 +1,7 @@
 #pragma once
 #include <QColor>
+#include <utility>
+#include <vector>
 #include "Character.h"
 #include "Player.h"
 
@@ -12,6 +14,7 @@ protected:
     int startRow, startCol;
     static const int FRIGHTENED_STEP_EVERY = 3;
     void goTowards(const Maze& maze, int targetRow, int targetCol);
+    void pickRandom(const std::vector<std::pair<int, int>>& options);
 public:
     Enemy(int row, int col, QColor color);
 

@@ -1,5 +1,4 @@
 #include "Enemies.h"
-#include <cstdlib>
 #include <vector>
 
 RandomEnemy::RandomEnemy(int row, int col) : Enemy(row, col, Qt::red) {
@@ -7,21 +6,16 @@ RandomEnemy::RandomEnemy(int row, int col) : Enemy(row, col, Qt::red) {
 
 void RandomEnemy::chooseDirection(const Maze& maze, const Player& player) {
     int directions[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-    std::vector<int> options;
+    std::vector<std::pair<int, int>> options;
     for (int i = 0; i < 4; i++) {
         int newDRow = directions[i][0];
         int newDCol = directions[i][1];
         bool isBack = (newDRow == -dRow && newDCol == -dCol);
         if (canGo(newDRow, newDCol, maze) && !isBack) {
-            options.push_back(i);
+            options.push_back({newDRow, newDCol});
         }
     }
-    if (options.empty()) {
-        setDirection(-dRow, -dCol);
-        return;
-    }
-    int chosen = options[std::rand() % options.size()];
-    setDirection(directions[chosen][0], directions[chosen][1]);
+    pickRandom(options);
 }
 
 ChaserEnemy::ChaserEnemy(int row, int col) : Enemy(row, col, Qt::magenta) {
@@ -49,21 +43,16 @@ void GuardEnemy::chooseDirection(const Maze& maze, const Player& player) {
         return;
     }
     int directions[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-    std::vector<int> options;
+    std::vector<std::pair<int, int>> options;
     for (int i = 0; i < 4; i++) {
         int newDRow = directions[i][0];
         int newDCol = directions[i][1];
         bool isBack = (newDRow == -dRow && newDCol == -dCol);
         if (canGo(newDRow, newDCol, maze) && !isBack && isInArea(row + newDRow, col + newDCol)) {
-            options.push_back(i);
+            options.push_back({newDRow, newDCol});
         }
     }
-    if (options.empty()) {
-        setDirection(-dRow, -dCol);
-        return;
-    }
-    int chosen = options[std::rand() % options.size()];
-    setDirection(directions[chosen][0], directions[chosen][1]);
+    pickRandom(options);
 }
 
 RunnerEnemy::RunnerEnemy(int row, int col) : Enemy(row, col, QColor("orange")) {
@@ -74,17 +63,21 @@ void RunnerEnemy::chooseDirection(const Maze& maze, const Player& player) {
     if (canGo(dRow, dCol, maze)) {
         return;
     }
-    int sides[2][2] = {{dCol, -dRow}, {-dCol, dRow}};
-    std::vector<int> options;
-    for (int i = 0; i < 2; i++) {
-        if (canGo(sides[i][0], sides[i][1], maze)) {
-            options.push_back(i);
+    int directions[4][2] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+    int current = 0;
+    for (int i = 0; i < 4; i++) {
+        if (directions[i][0] == dRow && directions[i][1] == dCol) {
+            current = i;
         }
     }
-    if (options.empty()) {
-        setDirection(-dRow, -dCol);
-        return;
+    int right = (current + 1) % 4;
+    int left = (current + 3) % 4;
+    std::vector<std::pair<int, int>> options;
+    if (canGo(directions[right][0], directions[right][1], maze)) {
+        options.push_back({directions[right][0], directions[right][1]});
     }
-    int chosen = options[std::rand() % options.size()];
-    setDirection(sides[chosen][0], sides[chosen][1]);
+    if (canGo(directions[left][0], directions[left][1], maze)) {
+        options.push_back({directions[left][0], directions[left][1]});
+    }
+    pickRandom(options);
 }

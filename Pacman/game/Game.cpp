@@ -1,44 +1,61 @@
 #include "Game.h"
-
 #include "SimpleCollectible.h"
 #include "SpecialCollectible.h"
-
 #include "Enemies.h"
 
 Game::Game() {
-    scoreText = scene.addText("Score: 0");
-    scoreText->setDefaultTextColor(Qt::white);
-    scoreText->setFont(QFont("Arial", 20));
-    scoreText->setPos(0, -Maze::TILE);
+    setupWindow();
+    createTexts();
+    createWalls();
+    createCollectibles();
+    createEnemies();
+    createPlayer();
+    setupTimers();
+}
 
-    // NEW: lives text, placed on the right in updateLives()
-    livesText = scene.addText("");
-    livesText->setDefaultTextColor(Qt::white);
-    livesText->setFont(QFont("Arial", 20));
-    updateLives();
-
+void Game::setupWindow() {
     setBackgroundBrush(Qt::black);
+    setScene(&scene);
+    setFixedSize(maze.getCols() * Maze::TILE + Maze::TILE + 5, maze.getRows() * Maze::TILE + Maze::TILE * 4);
+}
+
+QGraphicsTextItem* Game::createText(const QString& text, int size, Qt::GlobalColor color) {
+    QGraphicsTextItem* item = scene.addText(text);
+    item->setDefaultTextColor(color);
+    item->setFont(QFont("Arial", size));
+    return item;
+}
+
+void Game::createTexts() {
+    scoreText = createText("Score: 0", 20, Qt::white);
+    scoreText->setPos(0, -Maze::TILE);
+    livesText = createText("", 20, Qt::white);
+    updateLives();
+}
+
+void Game::createWalls() {
     for (int i = 0; i < maze.getRows(); i++) {
         for (int j = 0; j < maze.getCols(); j++) {
             if (maze.isWall(i,j)) {
                 int x = Maze::TILE * j;
                 int y = Maze::TILE * i;
-                scene.addRect(x, y, Maze::TILE, Maze::TILE, QPen(Qt::darkCyan), QBrush(Qt::darkCyan));
+                scene.addRect(x, y, Maze::TILE, Maze::TILE, QPen(Qt::NoPen), QBrush(Qt::darkCyan));
             }
         }
     }
-    createCollectibles();
-    createEnemies();
-    // NEW: start tile from the constants, so resetPositions() uses the same one
+}
+
+void Game::createPlayer() {
     player = new Player(PLAYER_START_ROW, PLAYER_START_COL);
     scene.addItem(player);
-    setScene(&scene);
-    setFixedSize(maze.getCols() * Maze::TILE + Maze::TILE + 5, maze.getRows() * Maze::TILE + Maze::TILE * 4);
+    collect();
+}
+
+void Game::setupTimers() {
     connect(&timer, &QTimer::timeout, this, &Game::tick);
     frightenedTimer.setSingleShot(true);
     connect(&frightenedTimer, &QTimer::timeout, this, &Game::endFrightened);
-    collect();
-    timer.start(150);
+    timer.start(200);
 }
 
 void Game::createCollectibles() {
@@ -102,6 +119,7 @@ void Game::createEnemies() {
         }
     }
 }
+
 void Game::moveEnemies() {
     for (int i = 0; i < (int)enemies.size(); i++) {
         enemies[i]->move(maze, *player);
@@ -121,19 +139,18 @@ bool Game::checkCollisions() {
     }
     return false;
 }
+
 void Game::tick() {
     player->turn(maze);
     player->step(maze);
     collect();
     if (checkCollisions()) {
-        // NEW: a lost life instead of the end of the game
         loseLife();
         return;
     }
     moveEnemies();
     updateScore();
     if (checkCollisions()) {
-        // NEW: a lost life instead of the end of the game
         loseLife();
         return;
     }
@@ -178,18 +195,15 @@ void Game::showEndScreen(const QString& text, Qt::GlobalColor color) {
 
     QGraphicsRectItem* shade = scene.addRect(0, 0, width, height, QPen(Qt::NoPen), QBrush(Qt::black));
     shade->setOpacity(0.7);
-    shade->setZValue(10);
+    shade->setZValue(1);
 
-    QGraphicsTextItem* title = scene.addText(text);
-    title->setDefaultTextColor(color);
+    QGraphicsTextItem* title = createText(text, 48, color);
     title->setFont(QFont("Arial", 48, QFont::Bold));
-    title->setZValue(11);
+    title->setZValue(2);
     title->setPos((width - title->boundingRect().width()) / 2, height / 2 - title->boundingRect().height());
 
-    QGraphicsTextItem* finalScore = scene.addText("Score: " + QString::number(points));
-    finalScore->setDefaultTextColor(Qt::white);
-    finalScore->setFont(QFont("Arial", 24));
-    finalScore->setZValue(11);
+    QGraphicsTextItem* finalScore = createText("Score: " + QString::number(points), 24, Qt::white);
+    finalScore->setZValue(2);
     finalScore->setPos((width - finalScore->boundingRect().width()) / 2, height / 2 + 10);
 }
 
@@ -211,7 +225,6 @@ void Game::catchEnemy(Enemy* enemy) {
     enemy->respawn();
 }
 
-// NEW: one life less; the game ends at 0, otherwise everyone goes back to the start
 void Game::loseLife() {
     lives--;
     updateLives();
@@ -222,7 +235,6 @@ void Game::loseLife() {
     resetPositions();
 }
 
-// NEW: player and enemies back on their start tiles, the escape is cancelled
 void Game::resetPositions() {
     frightenedTimer.stop();
     endFrightened();
@@ -234,7 +246,6 @@ void Game::resetPositions() {
     }
 }
 
-// NEW: shows the number of lives in the top right corner
 void Game::updateLives() {
     livesText->setPlainText("Lives: " + QString::number(lives));
     int width = maze.getCols() * Maze::TILE;
