@@ -7,9 +7,6 @@ public:
     std::string name;
     std::string position;
     int age;
-    Employee(std::string n, std::string p, int a):name(n),position(p),age(a) {}
+    Employee(std::string n, std::string p, int a);
 };
-std::ostream& operator<<(std::ostream& out ,const Employee& e) {
-    out << e.name << ", " << e.position<< ", " << e.age;
-    return out;
-}
+std::ostream& operator<<(std::ostream& out ,const Employee& e);
